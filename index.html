@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Práce + 8:30</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  color: #20252b;
+}
+.card {
+  width: min(92vw, 420px);
+  background: white;
+  border-radius: 22px;
+  padding: 32px 28px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.10);
+  text-align: center;
+}
+h1 { margin: 0 0 8px; font-size: 28px; }
+.subtitle { margin: 0 0 28px; color: #68727d; }
+label {
+  display: block;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+input {
+  width: 100%;
+  padding: 16px;
+  font-size: 28px;
+  text-align: center;
+  border: 2px solid #d9dee4;
+  border-radius: 14px;
+  outline: none;
+}
+input:focus { border-color: #697586; }
+.result {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #eef3f7;
+}
+.result small { color: #68727d; }
+.result strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 42px;
+}
+.info {
+  margin-top: 18px;
+  font-size: 14px;
+  color: #68727d;
+}
+button {
+  margin-top: 20px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #e4e8ec;
+  color: #20252b;
+  cursor: pointer;
+  font-size: 15px;
+}
+button:hover { background: #d9dee4; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🕐 Práce + 8:30</h1>
+  <p class="subtitle">Zadej čas příchodu do práce</p>
+
+  <label for="arrival">Příchod</label>
+  <input id="arrival" type="time" value="07:43">
+
+  <div class="result">
+    <small>Odchod</small>
+    <strong id="departure">16:13</strong>
+  </div>
+
+  <div class="info">8 hodin práce + 30 minut pauza</div>
+  <button id="clear">Vymazat</button>
+</div>
+
+<script>
+const arrival = document.getElementById('arrival');
+const departure = document.getElementById('departure');
+const clear = document.getElementById('clear');
+
+function calculate() {
+  if (!arrival.value) {
+    departure.textContent = "—";
+    return;
+  }
+
+  const [hours, minutes] = arrival.value.split(':').map(Number);
+  let total = hours * 60 + minutes + 8 * 60 + 30;
+  total %= 24 * 60;
+
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  departure.textContent =
+    String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+
+arrival.addEventListener('input', calculate);
+
+clear.addEventListener('click', () => {
+  arrival.value = '';
+  departure.textContent = '—';
+  arrival.focus();
+});
+
+calculate();
+</script>
+</body>
+</html>
