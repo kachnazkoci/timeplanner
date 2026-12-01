@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Planner</title>
+<style>
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; font-family:Arial,sans-serif; background:#f4f6f8; color:#20252b; }
+.card { width:min(92vw,440px); background:#fff; border-radius:22px; padding:32px 28px; box-shadow:0 12px 35px rgba(0,0,0,.10); }
+h1 { margin:0 0 8px; text-align:center; font-size:30px; }
+.subtitle { margin:0 0 28px; text-align:center; color:#68727d; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+label { display:block; margin-bottom:8px; font-size:14px; font-weight:600; }
+input { width:100%; padding:15px 10px; font-size:24px; text-align:center; border:2px solid #d9dee4; border-radius:14px; outline:none; }
+input:focus { border-color:#697586; }
+.result { margin-top:24px; padding:22px; border-radius:16px; background:#eef3f7; text-align:center; }
+.result small { color:#68727d; }
+.result strong { display:block; margin-top:4px; font-size:44px; }
+.note { margin-top:12px; text-align:center; font-size:13px; color:#68727d; }
+button { display:block; margin:20px auto 0; padding:11px 22px; border:0; border-radius:12px; background:#e4e8ec; color:#20252b; cursor:pointer; font-size:15px; }
+@media (max-width:420px) { .row { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="card">
+<h1>⏱️ Time Planner</h1>
+<p class="subtitle">Calculate your work time balance</p>
+
+<div class="row">
+<div><label for="startTime">Start time</label><input id="startTime" type="time" value="07:43"></div>
+<div><label for="endTime">End time</label><input id="endTime" type="time" value="16:13"></div>
+</div>
+
+<div class="result">
+<small>Balance</small>
+<strong id="balance">+00:00</strong>
+</div>
+
+<div class="note">Actual time between start and end minus 8:30</div>
+<button id="clear">Clear</button>
+</div>
+
+<script>
+const startTime = document.getElementById("startTime");
+const endTime = document.getElementById("endTime");
+const balance = document.getElementById("balance");
+const STANDARD_MINUTES = 8 * 60 + 30;
+
+function calculateBalance() {
+  if (!startTime.value || !endTime.value) {
+    balance.textContent = "—";
+    return;
+  }
+
+  const [sh, sm] = startTime.value.split(":").map(Number);
+  const [eh, em] = endTime.value.split(":").map(Number);
+  let start = sh * 60 + sm;
+  let end = eh * 60 + em;
+
+  if (end < start) end += 24 * 60;
+
+  const difference = (end - start) - STANDARD_MINUTES;
+  const sign = difference >= 0 ? "+" : "-";
+  const abs = Math.abs(difference);
+  const hours = Math.floor(abs / 60);
+  const minutes = abs % 60;
+
+  balance.textContent = sign + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+}
+
+startTime.addEventListener("input", calculateBalance);
+endTime.addEventListener("input", calculateBalance);
+
+document.getElementById("clear").addEventListener("click", () => {
+  startTime.value = "";
+  endTime.value = "";
+  balance.textContent = "—";
+  startTime.focus();
+});
+
+calculateBalance();
+</script>
+</body>
+</html>
